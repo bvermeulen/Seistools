@@ -8,7 +8,7 @@ from seis_settings import DATABASE, DATA_FILES_SPS
 from seis_sps_database import SpsDb
 
 base_name = Path(
-    "D:/OneDrive/Work/AdTerra/Alan Sasan 2026/06 QC/sps/ALLAN3D-SPS_310ch.R"
+    "D:/OneDrive/Work/AdTerra/Khlieseia 2026/06 QC/sps/swath_1_81_final.r"
 ).with_suffix("")
 
 
@@ -162,7 +162,6 @@ class Sps:
             if not filename.is_file() or filename.suffix.lower() != self.rcv_suffix:
                 continue
 
-            print(f"process file name: {filename} ...", end="")
             sps_file = {}
             sps_file["file_name"] = filename.name
             sps_file["file_date"] = datetime.datetime.fromtimestamp(
@@ -171,6 +170,7 @@ class Sps:
             sps_file["block_name"] = None
             file_id = self.sps_db.update_sps_r_file(sps_file)
             if file_id != -1:
+                print(f"process file name: {filename} ...", end="")
                 sps_r_df = self.parse_sps_rcv(filename)
                 self.sps_db.update_sps_r(file_id, sps_r_df)
 
@@ -181,7 +181,6 @@ class Sps:
             if not filename.is_file() or filename.suffix.lower() != self.src_suffix:
                 continue
 
-            print(f"process file name: {filename} ...", end="")
             sps_file = {}
             sps_file["file_name"] = filename.name
             sps_file["file_date"] = datetime.datetime.fromtimestamp(
@@ -190,6 +189,7 @@ class Sps:
             sps_file["block_name"] = None
             file_id = self.sps_db.update_sps_s_file(sps_file)
             if file_id != -1:
+                print(f"process file name: {filename} ...", end="")
                 sps_s_df = self.parse_sps_src(filename)
                 self.sps_db.update_sps_s(file_id, sps_s_df)
 
@@ -200,7 +200,6 @@ class Sps:
             if not filename.is_file() or filename.suffix.lower() != self.x_suffix:
                 continue
 
-            print(f"process file name: {filename} ...", end="")
             sps_file = {}
             sps_file["file_name"] = filename.name
             sps_file["file_date"] = datetime.datetime.fromtimestamp(
@@ -209,13 +208,14 @@ class Sps:
             sps_file["block_name"] = None
             file_id = self.sps_db.update_sps_x_file(sps_file)
             if file_id != -1:
+                print(f"process file name: {filename} ...", end="")
                 sps_x_df = self.parse_sps_x(filename)
                 self.sps_db.update_sps_x(file_id, sps_x_df)
 
 
 if __name__ == "__main__":
     sps = Sps()
-    #sps.project_sps()
+    # sps.project_sps()
     sps.update_sps_r()
     sps.update_sps_s()
     sps.update_sps_x()

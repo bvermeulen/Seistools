@@ -1,4 +1,5 @@
 import datetime
+from collections import Counter
 import numpy as np
 import pandas as pd
 from shapely.geometry import Point
@@ -538,6 +539,7 @@ class VpDb:
         )
         ep_df = cls.get_ep_data_by_date(database_table, prod_date)
 
+        vibs_list = []
         for _, vp in ep_df.iterrows():
             sweeps = determine_sweeps(vp)
             easting = calc_avg(elstrtolist_and_select(sweeps, vp.easting))
@@ -549,6 +551,8 @@ class VpDb:
             )
             drive = round(calc_avg(elstrtolist_and_select(sweeps, vp.drive)), 0)
             ep_type = determine_vp_type(sweeps, drive)
+            vibs = elstrtolist_and_select(sweeps, vp.vibs)
+            vibs_list.append(tuple(set(int(v) for v in vibs)))
             cursor.execute(
                 sql_string,
                 (
@@ -556,7 +560,7 @@ class VpDb:
                     vp.line,
                     vp.point,
                     vp.fleet,
-                    ", ".join(elstrtolist_and_select(sweeps, vp.vibs)),
+                    ", ".join(vibs),
                     vp.vib_count,
                     ep_type,
                     round(calc_avg(elstrtolist_and_select(sweeps, vp.avg_phase)), 0),
@@ -583,6 +587,14 @@ class VpDb:
                 ),
             )
             next(progress_message)
+
+        print()
+        vib_count = Counter(vibs_list)
+        total = 0
+        for key, value in vib_count.items():
+            print(f"{f'({",".join(map(str, key))})':<8}: {value:3d}")         
+            total += value
+        print(f"{"total":<8}: {total:3d}")
 
     @classmethod
     @DbUtils.connect
